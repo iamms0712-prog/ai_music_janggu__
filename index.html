@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>초등 5학년 국악 마스터 - 굿거리 24정간보 에디션</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #0f172a; color: #f8fafc; margin: 0; padding: 20px; text-align: center; overflow-x: hidden; }
+        .wrapper { max-width: 1100px; margin: 0 auto; background: #1e293b; padding: 25px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); position: relative; }
+        
+        h1 { color: #f87171; margin: 0 0 10px 0; font-size: 32px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .stage-badge { background: #ea580c; color: white; padding: 6px 20px; border-radius: 20px; font-weight: bold; font-size: 20px; display: inline-block; margin-bottom: 15px; }
+        .mission-text { font-size: 16px; color: #cbd5e1; margin-bottom: 20px; background: #334155; padding: 12px; border-radius: 10px; line-height: 1.5; }
+        
+        /* 🥁 비주얼 장구 그래픽 */
+        .janggu-container { display: flex; justify-content: center; gap: 5px; align-items: center; margin: 20px 0; height: 160px; }
+        .janggu-part { width: 100px; height: 140px; border-radius: 50%; background: #e2e8f0; border: 5px solid #b45309; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #1e293b; transition: all 0.05s ease; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .janggu-waist { width: 60px; height: 40px; background: #b45309; border-radius: 5px; position: relative; }
+        .hit-left { background: #38bdf8 !important; transform: scale(1.1); color: white; }
+        .hit-right { background: #f43f5e !important; transform: scale(1.1); color: white; }
+
+        /* 📝 정간보 스타일 */
+        .jeongganbo { 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            margin: 25px auto; 
+            background: #ffffff; 
+            padding: 15px; 
+            border-radius: 12px; 
+            border: 4px solid #ea580c; 
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);
+            width: 880px; 
+        }
+        .cell { 
+            width: 70px; 
+            height: 70px; 
+            border: 1px solid #cbd5e1; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 16px; 
+            font-weight: bold; 
+            color: #0f172a; 
+            background-color: #ffffff; 
+            transition: all 0.1s; 
+        }
+        .cell.active { background-color: #fef08a !important; border: 3px solid #eab308; z-index: 10; } 
+        
+        .status-panel { display: flex; justify-content: space-around; margin: 20px 0; background: #334155; padding: 15px; border-radius: 12px; }
+        .score-item { font-size: 18px; font-weight: bold; color: #e2e8f0; }
+        .score-item span { font-size: 24px; color: #38bdf8; }
+        
+        .judge-box { font-size: 36px; font-weight: bold; color: #facc15; margin: 15px 0; min-height: 55px; }
+        
+        .btn-container { display: flex; justify-content: center; gap: 15px; margin-top: 10px; }
+        button { background: linear-gradient(135deg, #ea580c, #c2410c); color: white; border: none; padding: 15px 40px; font-size: 20px; font-weight: bold; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+        button:disabled { background: #64748b; cursor: not-allowed; }
+        .reset-btn { background: linear-gradient(135deg, #64748b, #475569); }
+        .reset-btn:hover { background: linear-gradient(135deg, #475569, #334155); }
+
+        .guide-keys { margin-top: 20px; display: flex; justify-content: center; gap: 20px; }
+        .key-badge { background: #475569; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: bold; color: #f8fafc; }
+
+        /* 👑 최종 축하 모달 팝업 */
+        .celebration-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.95); border-radius: 20px; flex-direction: column; align-items: center; justify-content: center; z-index: 100; color: #ffffff; }
+        .celebration-box { background: #1e293b; border: 5px solid #facc15; padding: 40px; border-radius: 20px; max-width: 600px; box-shadow: 0 0 30px #eab308; }
+        .celebration-box h2 { font-size: 42px; color: #facc15; margin: 0 0 15px 0; text-shadow: 0 0 10px rgba(250,204,21,0.5); }
+        .celebration-box p { font-size: 20px; color: #cbd5e1; line-height: 1.6; margin-bottom: 30px; }
+        .restart-big-btn { background: linear-gradient(135deg, #22c55e, #15803d); font-size: 24px; padding: 15px 50px; border-radius: 50px; animation: pulse 1.5s infinite; }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(34, 197, 94, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="celebration-overlay" id="victory-screen">
+        <div class="celebration-box">
+            <h2>🏆 국악 대마스터 등극!</h2>
+            <p>축하합니다!<br>자진모리, 세마치, 그리고 까다로운 24정간보 굿거리장단까지 모두 완벽하게 마스터했습니다! 여러분이 바로 최고의 장구 박사입니다! 👏👏</p>
+            <button class="restart-big-btn" onclick="resetToFirstStage()">🔄 처음 1단계부터 다시 하기</button>
+        </div>
+    </div>
+
+    <h1>🥁 5학년 국악 마스터: 24정간보 에디션</h1>
+    <div id="stage-indicator" class="stage-badge">Stage 1: 자진모리장단</div>
+    
+    <div class="mission-text" id="mission-desc">준비가 되면 시작 버튼을 누르세요.</div>
+
+    <div class="janggu-container">
+        <div id="jg-left" class="janggu-part">북편 (F)</div>
+        <div class="janggu-waist"></div>
+        <div id="jg-right" class="janggu-part">채편 (J)</div>
+    </div>
+
+    <div class="status-panel">
+        <div class="score-item">성공 개수: <span id="success-val">0</span> / <span id="target-val">4</span></div>
+        <div class="score-item">현재 상태: <span id="turn-indicator" style="color:#facc15">대기 중</span></div>
+    </div>
+
+    <div class="judge-box" id="game-judge">준비!</div>
+
+    <h3>정간보</h3>
+    <div class="jeongganbo" id="score-board"></div>
+    
+    <div class="btn-container">
+        <button id="start-btn" onclick="startSequence()">🎵 장단 연주 시작하기</button>
+        <button id="reset-btn" class="reset-btn" onclick="resetToFirstStage()">🔄 1단계로 가기</button>
+    </div>
+
+    <div class="guide-keys">
+        <div class="key-badge">[Space] 덩</div>
+        <div class="key-badge">[F] 쿵</div>
+        <div class="key-badge">[J] 덕 / 기덕</div>
+        <div class="key-badge">[K] 더러러러</div>
+    </div>
+</div>
+
+<script>
+    let currentStage = 1;
+    let currentBeat = 0; 
+    let gameInterval;
+    let successCount = 0;       
+    let isUserTurn = false;
+    let intervalTimeMs = 0;
+
+    let hitNotesTrack = []; 
+    let beatStartTime = 0;  
+
+    const s_deong = new Audio('sound/deong.wav');
+    const s_kung = new Audio('sound/kung.wav');
+    const s_te = new Audio('sound/te.wav');
+    const s_gideok = new Audio('sound/gideok.wav');
+    const s_roll = new Audio('sound/dererere.wav');
+    const s_pass = new Audio('sound/pass.wav');
+
+    const stages = {
+        1: { 
+            name: "Stage 1: 자진모리장단", bpm: 60, target: 4, grid: 12,
+            notes: ["덩", "", "", "쿵", "", "", "쿵", "", "덕", "쿵", "", ""] 
+        },
+        2: { 
+            name: "Stage 2: 세마치장단", bpm: 75, target: 5, grid: 12,
+            notes: ["덩", "", "", "", "덩", "", "덕", "쿵", "덕", "", "", ""] 
+        },
+        3: { 
+            name: "Stage 3: 굿거리장단 (24정간보)", bpm: 45, target: 10, grid: 24, 
+            notes: [
+                "덩", "", "기덕", "쿵", "더러러러", "", "쿵", "", "기덕", "쿵", "더러러러", "", 
+                "덩", "", "기덕", "쿵", "더러러러", "", "쿵", "", "기덕", "쿵", "덕", ""        
+            ]
+        }
+    };
+
+    function playSound(note) {
+        let s;
+        if (note === "덩") s = s_deong;
+        else if (note === "쿵") s = s_kung;
+        else if (note === "덕") s = s_te;
+        else if (note === "기덕") s = s_gideok;
+        else if (note === "더러러러") s = s_roll;
+        if (s) { s.currentTime = 0; s.play().catch(e => {}); }
+    }
+
+    function renderScoreBoard() {
+        const board = document.getElementById("score-board");
+        board.innerHTML = "";
+        const stage = stages[currentStage];
+        stage.notes.forEach((note, index) => {
+            const cell = document.createElement("div");
+            cell.classList.add("cell");
+            cell.id = `cell-${index}`;
+            cell.innerText = note;
+            if(note.length > 3) cell.style.fontSize = "11px"; 
+            board.appendChild(cell);
+        });
+        document.getElementById("stage-indicator").innerText = stage.name;
+        document.getElementById("target-val").innerText = stage.target;
+        document.getElementById("success-val").innerText = "0";
+    }
+
+    function startSequence() {
+        document.getElementById("start-btn").disabled = true;
+        document.getElementById("reset-btn").disabled = true; // 연주 중에는 리셋 비활성화
+        successCount = 0;
+        hitNotesTrack = []; 
+        let count = 3;
+        document.getElementById("turn-indicator").innerText = "준비 중";
+        document.getElementById("turn-indicator").style.color = "#facc15";
+        
+        const countdown = setInterval(() => {
+            document.getElementById("game-judge").innerText = `시작 ${count}초 전!`;
+            count--;
+            if (count < 0) {
+                clearInterval(countdown);
+                playDemo();
+            }
+        }, 1000);
+    }
+
+    function playDemo() {
+        isUserTurn = false;
+        currentBeat = 0;
+        document.getElementById("turn-indicator").innerText = "컴퓨터 시범 중";
+        document.getElementById("turn-indicator").style.color = "#a855f7";
+        document.getElementById("game-judge").innerText = "🎧 컴퓨터의 시범 가락을 잘 들으세요!";
+        
+        const stage = stages[currentStage];
+        intervalTimeMs = (60 / stage.bpm) * 1000 / 3;
+
+        gameInterval = setInterval(() => {
+            updateActiveCell();
+            const note = stage.notes[currentBeat];
+            if(note) {
+                playSound(note);
+                animateJanggu(note);
+            }
+            currentBeat++;
+            if (currentBeat >= stage.notes.length) {
+                clearInterval(gameInterval);
+                document.querySelectorAll('.cell').forEach(c => c.classList.remove('active'));
+                setTimeout(() => runUserTurnCountdown(), 500); 
+            }
+        }, intervalTimeMs);
+    }
+
+    function runUserTurnCountdown() {
+        let userCount = 3;
+        document.getElementById("turn-indicator").innerText = "연주 준비!";
+        document.getElementById("turn-indicator").style.color = "#e11d48"; 
+        document.getElementById("game-judge").style.color = "#facc15";
+        document.getElementById("game-judge").innerText = `내 차례 시작 ${userCount}초 전!`;
+
+        const userTimer = setInterval(() => {
+            userCount--;
+            if (userCount <= 0) {
+                clearInterval(userTimer);
+                startUserTurn(); 
+            } else {
+                document.getElementById("game-judge").innerText = `내 차례 시작 ${userCount}초 전!`;
+            }
+        }, 1000);
+    }
+
+    function startUserTurn() {
+        document.getElementById("game-judge").style.color = "#38bdf8";
+        document.getElementById("game-judge").innerText = "🔥 지금입니다! 가락에 맞춰 연주하세요!";
+        document.getElementById("turn-indicator").innerText = "사용자 연주 중";
+        document.getElementById("turn-indicator").style.color = "#38bdf8";
+        isUserTurn = true;
+        currentBeat = 0;
+        hitNotesTrack = [];
+        
+        beatStartTime = Date.now();
+        updateActiveCell();
+        const firstNote = stages[currentStage].notes[currentBeat];
+        if(firstNote) playSound(firstNote);
+
+        gameInterval = setInterval(() => {
+            currentBeat++;
+            if (currentBeat >= stages[currentStage].notes.length) {
+                clearInterval(gameInterval);
+                checkResult();
+                return;
+            }
+            
+            beatStartTime = Date.now();
+            updateActiveCell();
+            const note = stages[currentStage].notes[currentBeat];
+            if(note) playSound(note);
+        }, intervalTimeMs);
+    }
+
+    function updateActiveCell() {
+        document.querySelectorAll('.cell').forEach(c => c.classList.remove('active'));
+        const active = document.getElementById(`cell-${currentBeat}`);
+        if(active) active.classList.add('active');
+    }
+
+    function animateJanggu(note) {
+        const left = document.getElementById("jg-left");
+        const right = document.getElementById("jg-right");
+        if(note === "덩" || note === "쿵") left.classList.add("hit-left");
+        if(note === "덩" || note === "덕" || note === "기덕" || note === "더러러러") right.classList.add("hit-right");
+        setTimeout(() => {
+            left.classList.remove("hit-left");
+            right.classList.remove("hit-right");
+        }, 100);
+    }
+
+    window.addEventListener("keydown", (e) => {
+        if (!isUserTurn) return;
+        
+        let pressed = "";
+        if (e.code === "Space") pressed = "덩";
+        else if (e.key === "f" || e.key === "F") pressed = "쿵";
+        else if (e.key === "j" || e.key === "J") {
+            let targetCandidate = findOptimalTargetIndex(pressed);
+            let checkIdx = targetCandidate !== null ? targetCandidate : currentBeat;
+            pressed = (stages[currentStage].notes[checkIdx] === "기덕") ? "기덕" : "덕";
+        }
+        else if (e.key === "k" || e.key === "K") pressed = "더러러러";
+
+        if (pressed !== "") {
+            e.preventDefault();
+            animateJanggu(pressed);
+            checkHitAbsoluteTime(pressed);
+        }
+    });
+
+    function findOptimalTargetIndex(pressed) {
+        const notes = stages[currentStage].notes;
+        const now = Date.now();
+        const elapsed = now - beatStartTime; 
+        const toleranceMs = 170; 
+
+        if (notes[currentBeat] === pressed && !hitNotesTrack.includes(currentBeat)) {
+            return currentBeat;
+        }
+
+        if (elapsed > (intervalTimeMs - toleranceMs) && (currentBeat + 1) < notes.length) {
+            if (notes[currentBeat + 1] === pressed && !hitNotesTrack.includes(currentBeat + 1)) {
+                return currentBeat + 1;
+            }
+        }
+
+        if (elapsed < toleranceMs && (currentBeat - 1) >= 0) {
+            if (notes[currentBeat - 1] === pressed && !hitNotesTrack.includes(currentBeat - 1)) {
+                return currentBeat - 1;
+            }
+        }
+
+        if (stages[currentStage].grid === 24) {
+            for (let i = -1; i <= 1; i++) {
+                let checkIdx = currentBeat + i;
+                if (checkIdx >= 0 && checkIdx < notes.length) {
+                    if (notes[checkIdx] === pressed && !hitNotesTrack.includes(checkIdx)) {
+                        return checkIdx;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    function checkHitAbsoluteTime(pressed) {
+        let matchedIdx = findOptimalTargetIndex(pressed);
+
+        if (matchedIdx !== null) {
+            document.getElementById("game-judge").innerText = "🎯 PERFECT!";
+            document.getElementById("game-judge").style.color = "#22c55e";
+            successCount++;
+            document.getElementById("success-val").innerText = successCount;
+            hitNotesTrack.push(matchedIdx); 
+        }
+    }
+
+    function checkResult() {
+        isUserTurn = false;
+        document.getElementById("start-btn").disabled = false;
+        document.getElementById("reset-btn").disabled = false;
+
+        if (successCount >= stages[currentStage].target) {
+            s_pass.play().catch(e => {});
+            
+            if (currentStage < 3) {
+                alert(`🎉 성공! ${currentStage}단계를 통과했습니다! 다음 단계로 넘어갑니다.`);
+                currentStage++;
+                renderScoreBoard();
+            } else {
+                // 🏆 [핵심 추가] 3단계 성공 시 축하 화면 모달 활성화
+                document.getElementById("victory-screen").style.display = "flex";
+            }
+        } else {
+            alert(`❌ 아쉬워요! 박자를 놓쳤습니다. (성공: ${successCount}개 / 목표: ${stages[currentStage].target}개)`);
+            document.getElementById("game-judge").style.color = "#facc15";
+            document.getElementById("game-judge").innerText = "준비!";
+        }
+    }
+
+    // 🔄 [핵심 추가] 1단계로 다시 돌아가는 리셋 기능
+    function resetToFirstStage() {
+        clearInterval(gameInterval); // 돌고 있는 루프 완벽 제거
+        currentStage = 1;
+        successCount = 0;
+        isUserTurn = false;
+        hitNotesTrack = [];
+        
+        // UI 원상 복구 및 축하 스크린 감추기
+        document.getElementById("victory-screen").style.display = "none";
+        document.getElementById("start-btn").disabled = false;
+        document.getElementById("reset-btn").disabled = false;
+        document.getElementById("game-judge").style.color = "#facc15";
+        document.getElementById("game-judge").innerText = "준비!";
+        document.getElementById("turn-indicator").innerText = "대기 중";
+        document.getElementById("turn-indicator").style.color = "#facc15";
+        
+        renderScoreBoard();
+    }
+
+    window.onload = renderScoreBoard;
+</script>
+</body>
+</html>
